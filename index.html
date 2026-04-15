@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Conversor de monedas en tiempo real. Convierte entre más de 150 divisas con tasas actualizadas al instante." />
+  <meta name="theme-color" content="#0a0f1e" />
+  <title>Conversor de Monedas — Tasas en Tiempo Real</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+
+  <!-- =====================================================
+       HEADER
+       ===================================================== -->
+  <header class="site-header">
+    <div class="badge-live" role="status" aria-live="polite">
+      <span class="badge-live__dot" aria-hidden="true"></span>
+      Tasas de Mercado en Vivo
+    </div>
+    <h1 class="site-header__title">
+      Conversor de Monedas<br>
+      <span>en Tiempo Real</span>
+    </h1>
+    <p class="site-header__subtitle">Más de 150 divisas. Datos actualizados automáticamente.</p>
+  </header>
+
+  <!-- =====================================================
+       MAIN
+       ===================================================== -->
+  <main class="app-main" id="app-main">
+
+    <!-- Banner de error de red -->
+    <section
+      class="error-banner"
+      id="error-banner"
+      role="alert"
+      aria-live="assertive"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+      </svg>
+      <span class="error-banner__text"></span>
+    </section>
+
+    <!-- Aviso de datos locales (oculto por defecto) -->
+    <section
+      class="error-banner"
+      id="cache-notice"
+      role="status"
+      style="display:none; background:rgba(251,191,36,0.08); border-color:rgba(251,191,36,0.3); color:#fcd34d;"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true" style="stroke:#fbbf24;">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20A10 10 0 0012 2z" />
+      </svg>
+      <span>Usando tasas locales (sin conexión). Los datos pueden no estar actualizados.</span>
+    </section>
+
+    <!-- =====================================================
+         TARJETA PRINCIPAL DE CONVERSIÓN
+         ===================================================== -->
+    <section class="card-converter" aria-label="Formulario de conversión de moneda">
+
+      <!-- Overlay de carga -->
+      <div class="loading-overlay" id="loading-overlay" role="status" aria-label="Cargando tasas de cambio">
+        <div class="spinner" aria-hidden="true"></div>
+        <p class="loading-text">Obteniendo tasas de cambio…</p>
+      </div>
+
+      <!-- Moneda de origen -->
+      <div class="field-group">
+        <label class="field-label" for="amount-input">Cantidad a enviar</label>
+        <div class="input-row">
+          <input
+            type="number"
+            id="amount-input"
+            class="amount-input"
+            value="1"
+            min="0"
+            step="any"
+            placeholder="0.00"
+            autocomplete="off"
+            aria-label="Cantidad a convertir"
+          />
+          <div class="currency-select-wrapper" id="from-currency-wrapper">
+            <span class="currency-flag" aria-hidden="true">🇺🇸</span>
+            <label class="sr-only" for="from-currency">Moneda de origen</label>
+            <select id="from-currency" class="currency-select" aria-label="Moneda de origen"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botón intercambiar -->
+      <div class="swap-container">
+        <button
+          id="btn-swap"
+          class="btn-swap"
+          type="button"
+          aria-label="Intercambiar monedas"
+          title="Intercambiar monedas"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Moneda destino / resultado -->
+      <div class="field-group">
+        <label class="field-label" for="to-currency">Estimación de recepción</label>
+        <div class="input-row">
+          <div
+            id="result-display"
+            class="result-amount"
+            role="status"
+            aria-live="polite"
+            aria-label="Resultado de la conversión"
+          >
+            0.00
+          </div>
+          <div class="currency-select-wrapper" id="to-currency-wrapper">
+            <span class="currency-flag" aria-hidden="true">🇪🇺</span>
+            <label class="sr-only" for="to-currency">Moneda de destino</label>
+            <select id="to-currency" class="currency-select" aria-label="Moneda de destino"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tasa de cambio y última actualización -->
+      <div class="rate-info">
+        <span class="rate-badge">
+          <span id="rate-display">Cargando tasa…</span>
+        </span>
+        <span class="last-update" id="last-update" aria-live="polite">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M12 8v4l3 3m9-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Actualizando…
+        </span>
+      </div>
+
+    </section>
+    <!-- /card-converter -->
+
+    <!-- =====================================================
+         HISTORIAL DE CONVERSIONES
+         ===================================================== -->
+    <section class="history-section" aria-label="Historial de conversiones">
+
+      <button
+        id="history-toggle"
+        class="history-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="history-panel"
+      >
+        <span class="history-toggle-left">
+          <!-- Icono historial -->
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M12 8v4l3 3m-3-15a9 9 0 100 18A9 9 0 0012 3z" />
+          </svg>
+          Historial de Conversiones
+          <span class="history-count" id="history-count" aria-label="Número de conversiones guardadas">0</span>
+        </span>
+        <!-- Chevron -->
+        <svg class="chevron-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <div id="history-panel" class="history-panel" role="region" aria-label="Lista de conversiones recientes">
+
+        <!-- Estado vacío -->
+        <div id="history-empty" class="history-empty" aria-live="polite">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" aria-hidden="true" style="display:block; margin:0 auto 1.2rem;">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 17v-2a4 4 0 018 0v2M12 3a9 9 0 100 18A9 9 0 0012 3z" />
+          </svg>
+          <p>Aún no hay conversiones guardadas.</p>
+          <p>Realiza tu primera conversión arriba.</p>
+        </div>
+
+        <!-- Lista de historial -->
+        <ul id="history-list" class="history-list" aria-label="Últimas 10 conversiones"></ul>
+
+        <!-- Botón limpiar -->
+        <button
+          id="btn-clear-history"
+          class="btn-clear-history"
+          type="button"
+          aria-label="Limpiar todo el historial de conversiones"
+        >
+          Limpiar historial
+        </button>
+
+      </div>
+    </section>
+    <!-- /history-section -->
+
+  </main>
+
+  <!-- =====================================================
+       FOOTER
+       ===================================================== -->
+  <footer class="site-footer">
+    <div class="footer-brand">Conversor<span>Divisas</span> &copy; 2026</div>
+    <nav aria-label="Pie de página">
+      <ul class="footer-links">
+        <li><a href="https://moneyconvert.net/company/terms/" target="_blank" rel="noopener noreferrer">Términos de uso</a></li>
+        <li><a href="https://moneyconvert.net" target="_blank" rel="noopener noreferrer">Fuente de datos</a></li>
+      </ul>
+    </nav>
+  </footer>
+
+  <!-- Módulo JS principal (ES Modules) -->
+  <script type="module" src="./js/app.js"></script>
+
+</body>
+</html>
